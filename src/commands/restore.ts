@@ -1,5 +1,5 @@
 import { rm } from "node:fs/promises";
-import { cloneAtCommit, shallowClone } from "../git.js";
+import { cloneAtCommit } from "../git.js";
 import { link } from "../linker.js";
 import { readLock } from "../lockfile.js";
 import type { LockEntry } from "../lockfile.js";
@@ -82,14 +82,8 @@ export async function restore(root: string): Promise<void> {
       const s = spinner(`Fetching ${repoLabel} ${commitHash(group.commit)}`);
 
       try {
-        try {
-          const result = await cloneAtCommit(group.org, group.repo, group.commit);
-          tmpDir = result.tmpDir;
-        } catch {
-          s.update(`Fetching ${repoLabel}${dim("@")}${group.ref}`);
-          const result = await shallowClone(group.org, group.repo, group.ref);
-          tmpDir = result.tmpDir;
-        }
+        const result = await cloneAtCommit(group.org, group.repo, group.commit);
+        tmpDir = result.tmpDir;
         s.stop();
       } catch (err) {
         s.stop();
