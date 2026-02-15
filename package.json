@@ -1,6 +1,6 @@
 {
   "name": "capm",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Claude Code package manager for skills, agents, and commands",
   "type": "module",
   "bin": {
