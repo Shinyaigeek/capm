@@ -1,5 +1,6 @@
 import { rm } from "node:fs/promises";
-import { cloneAtCommit, shallowClone } from "../git.js";
+import { SELF_DEV_SKILL_NAME, installBuiltinSelfDev } from "../builtin.js";
+import { cloneAtCommit } from "../git.js";
 import { link } from "../linker.js";
 import { readLock } from "../lockfile.js";
 import type { LockEntry } from "../lockfile.js";
@@ -37,12 +38,13 @@ export async function restore(root: string): Promise<void> {
   const lock = await readLock(root);
   const entries = Object.entries(lock.packages);
 
-  if (entries.length === 0) {
+  if (entries.length === 0 && !lock.selfDevelopment) {
     warn("No packages in lockfile.");
     return;
   }
 
-  header(`Restoring ${bold(String(entries.length))} package(s)`);
+  const totalCount = entries.length + (lock.selfDevelopment ? 1 : 0);
+  header(`Restoring ${bold(String(totalCount))} package(s)`);
   console.log();
 
   // Group by org/repo/commit to clone once per unique combo
@@ -82,14 +84,8 @@ export async function restore(root: string): Promise<void> {
       const s = spinner(`Fetching ${repoLabel} ${commitHash(group.commit)}`);
 
       try {
-        try {
-          const result = await cloneAtCommit(group.org, group.repo, group.commit);
-          tmpDir = result.tmpDir;
-        } catch {
-          s.update(`Fetching ${repoLabel}${dim("@")}${group.ref}`);
-          const result = await shallowClone(group.org, group.repo, group.ref);
-          tmpDir = result.tmpDir;
-        }
+        const result = await cloneAtCommit(group.org, group.repo, group.commit);
+        tmpDir = result.tmpDir;
         s.stop();
       } catch (err) {
         s.stop();
@@ -125,6 +121,11 @@ export async function restore(root: string): Promise<void> {
     }
   }
 
+  if (lock.selfDevelopment) {
+    await installBuiltinSelfDev(root);
+    item(`${pkgName(SELF_DEV_SKILL_NAME)} ${typeBadge("skill")} ${dim("(built-in)")}`);
+  }
+
   console.log();
-  success(`Restored ${bold(String(entries.length))} package(s)`);
+  success(`Restored ${bold(String(totalCount))} package(s)`);
 }

@@ -12,9 +12,6 @@ vi.mock("../../git.js", () => ({
   cloneAtCommit: vi.fn(async () => {
     return { tmpDir: mockSrcDir, commit: "aabbccdd11223344" };
   }),
-  shallowClone: vi.fn(async () => {
-    return { tmpDir: mockSrcDir, commit: "aabbccdd11223344" };
-  }),
 }));
 
 const { restore } = await import("../restore.js");
@@ -101,7 +98,6 @@ describe("restore", () => {
 
     // Should not have called clone since store already has it
     expect(gitMock.cloneAtCommit).not.toHaveBeenCalled();
-    expect(gitMock.shallowClone).not.toHaveBeenCalled();
 
     // Symlink should still be created
     const linkStat = await lstat(join(root, ".claude/skills/lint-fix"));

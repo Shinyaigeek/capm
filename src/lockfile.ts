@@ -17,6 +17,7 @@ export interface LockEntry {
 }
 
 export interface Lockfile {
+  selfDevelopment?: boolean;
   packages: Record<string, LockEntry>;
 }
 
